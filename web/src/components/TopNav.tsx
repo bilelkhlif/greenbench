@@ -1,5 +1,5 @@
 import {
-  BeakerIcon, Bars3Icon, BoltIcon, ChartBarIcon, DocumentTextIcon, HomeIcon, LightBulbIcon, MapIcon, XMarkIcon,
+  BeakerIcon, Bars3Icon, BoltIcon, ChartBarIcon, CpuChipIcon, DocumentTextIcon, HomeIcon, LightBulbIcon, MapIcon, XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
@@ -14,6 +14,7 @@ const ITEMS = [
   { to: "/workloads", label: "Workloads", icon: BeakerIcon },
   { to: "/campaigns", label: "Campaigns", icon: BoltIcon },
   { to: "/results", label: "Results", icon: ChartBarIcon },
+  { to: "/cnn", label: "CNN", icon: CpuChipIcon },
   { to: "/recommendations", label: "Insights", icon: LightBulbIcon },
   { to: "/protocol", label: "Protocol", icon: DocumentTextIcon },
   { to: "/roadmap", label: "Roadmap", icon: MapIcon },

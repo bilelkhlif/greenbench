@@ -46,7 +46,7 @@ Outside the project proposal, the same protocol was applied to a small convoluti
 | Precision | **float32 cuts energy by 41 %** versus float64, with none of the 1,024 predicted labels changed. |
 | Batch size | One image at a time is the most frugal; batches of 8 to 256 use 57–67 % more energy. |
 
-Details and limits: [CNN extension report](docs/04-cnn-inference-extension.md). To run it: `greenbench run --preset full --studies cnn-convolution,cnn-batching`.
+In the dashboard: the **CNN** page (`greenbench serve`, then http://127.0.0.1:8000/cnn; on Windows, double-click `start-dashboard.bat`). Details and limits: [CNN extension report](docs/04-cnn-inference-extension.md). To run it: `greenbench run --preset full --studies cnn-convolution,cnn-batching`.
 
 ## Quick start
 

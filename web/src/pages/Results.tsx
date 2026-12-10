@@ -36,7 +36,7 @@ function variantColors(study: StudyAnalysis): Record<string, string> {
   return Object.fromEntries(variants.map((v, i) => [v, SERIES[i % SERIES.length]]));
 }
 
-function GroupCharts({ study, g, configs, metric, metricLabel }: {
+export function GroupCharts({ study, g, configs, metric, metricLabel }: {
   study: StudyAnalysis; g: StudyGroup; configs: Map<string, ConfigAnalysis>; metric: MetricKey; metricLabel: string;
 }) {
   const colors = variantColors(study);
@@ -105,7 +105,7 @@ function GroupCharts({ study, g, configs, metric, metricLabel }: {
   );
 }
 
-function ComparisonTable({ g, configs, metric }: { g: StudyGroup; configs: Map<string, ConfigAnalysis>; metric: MetricKey }) {
+export function ComparisonTable({ g, configs, metric }: { g: StudyGroup; configs: Map<string, ConfigAnalysis>; metric: MetricKey }) {
   return (
     <div className="table-wrap">
       <table className="data">

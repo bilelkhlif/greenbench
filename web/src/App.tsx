@@ -8,6 +8,7 @@ import { Sky } from "./components/Sky";
 import { TopNav } from "./components/TopNav";
 import { ACTIVE } from "./format";
 import Campaigns from "./pages/Campaigns";
+import Cnn from "./pages/Cnn";
 import Overview from "./pages/Overview";
 import Protocol from "./pages/Protocol";
 import Recommendations from "./pages/Recommendations";
@@ -49,7 +50,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       {/* "quiet" pauses decorative animation while a campaign measures this machine */}
       <div className={`app${running ? " quiet" : ""}`}>
-        <Sky scene={section} />
+        <Sky scene={section === "cnn" ? "results" : section} />
         <motion.div key={location.pathname} className="route-beam" aria-hidden="true" initial={{ scaleX: 0, opacity: 1 }}
           animate={{ scaleX: 1, opacity: 0 }} transition={{ scaleX: { duration: 0.7, ease: EASE }, opacity: { duration: 0.45, delay: 0.55 } }} />
         <TopNav running={running} />
@@ -62,6 +63,7 @@ export default function App() {
               <Route path="/results" element={<Results />} />
               <Route path="/results/:campaignId" element={<Results />} />
               <Route path="/results/:campaignId/:studyId" element={<Results />} />
+              <Route path="/cnn" element={<Cnn />} />
               <Route path="/recommendations" element={<Recommendations />} />
               <Route path="/protocol" element={<Protocol />} />
               <Route path="/protocol/:slug" element={<Protocol />} />
