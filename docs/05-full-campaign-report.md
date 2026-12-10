@@ -1,6 +1,6 @@
 # Full campaign: a second machine, 30 repetitions, three dataset sizes
 
-*Benchmark campaign, weeks 8–9 of 12. Machine B: a laptop with an Intel Core i7-13700H (14 cores / 20 threads), 23.6 GB of memory, Windows 11, on AC power. Machine A is the AMD Ryzen 7 6800HS laptop of the [week-7 pilot](03-week-7-campaign-report.md).*
+*Benchmark campaign, weeks 8–9 of 12. Machine B: a laptop with an Intel Core i7-13700H (14 cores / 20 threads), 23.6 GB of memory, Windows 11, on AC power. Machine A is the AMD Ryzen 7 6800HS laptop of the week-7 pilot.*
 
 ## Summary
 
