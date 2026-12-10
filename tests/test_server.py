@@ -41,7 +41,8 @@ def test_overview_and_docs(client):
     assert ov["latest"]["id"] == "pytest-server"
     assert ov["runs_measured"] >= 10
     docs = client.get("/api/docs").json()
-    assert {d["slug"] for d in docs} == {"state-of-the-art", "measurement-protocol", "week-7-report"}
+    assert {d["slug"] for d in docs} == {"state-of-the-art", "measurement-protocol", "week-7-report",
+                                         "cnn-extension"}
     assert client.get("/api/docs/unknown").status_code == 404
 
 

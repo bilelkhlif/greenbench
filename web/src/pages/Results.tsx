@@ -10,11 +10,12 @@ import { PageHeader, Segmented, Skeleton, StatTile, Tabs } from "../components/u
 import { durationAxis, energyAxis, fmtDuration, fmtEnergy, fmtNum, fmtP, fmtPct } from "../format";
 import type { Analysis, CampaignSummary, ConfigAnalysis, StudyAnalysis, StudyGroup } from "../types";
 
-const SERIES = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)"];
+const SERIES = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)", "var(--series-5)"];
 /** Short tab names; the study head shows the full question. */
 const TAB_LABELS: Record<string, string> = {
   "join-algorithms": "Joins × threads", "storage-formats": "Storage formats", "text-search": "Scan vs index",
   "streaming-windows": "Streaming windows", indexing: "Indexing",
+  "cnn-convolution": "CNN convolution", "cnn-batching": "CNN batch size",
 };
 const PHASE_COLORS = ["var(--series-2)", "var(--series-1)", "var(--series-3)"];
 type MetricKey = "energy_dyn_j" | "energy_pkg_j" | "energy_model_j";
@@ -226,7 +227,7 @@ export default function Results() {
   const navigate = useNavigate();
   const { data: campaigns } = useApi<CampaignSummary[]>("/campaigns");
   const completed = (campaigns ?? []).filter((c) => c.quality);
-  const cid = campaignId && campaignId !== "latest" ? campaignId : completed[0]?.id;
+  const cid = campaignId && campaignId !== "latest" ? campaignId : (completed.find((c) => studyId && c.studies.includes(studyId)) ?? completed[0])?.id;
   const { data: a, error } = useApi<Analysis>(cid ? `/campaigns/${cid}/analysis` : null);
   const [metric, setMetric] = useState<MetricKey>("energy_dyn_j");
   const configs = useMemo(() => new Map((a?.configs ?? []).map((c) => [c.key, c])), [a]);

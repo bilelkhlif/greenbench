@@ -94,6 +94,13 @@ def _summary(d: Path) -> dict:
     }
 
 
+def _summaries() -> list[dict]:
+    """Newest first, but campaigns made only of opt-in studies (CNN) come after the others: the
+    dashboard's headline results stay those of the data-processing protocol."""
+    core = set(default_studies())
+    return sorted((_summary(d) for d in _campaign_dirs()), key=lambda s: not core & set(s["studies"]))
+
+
 @app.get("/api/health")
 def health():
     return {"ok": True, "version": __version__}
@@ -161,7 +168,7 @@ def presets():
 
 @app.get("/api/campaigns")
 def campaigns():
-    return [_summary(d) for d in _campaign_dirs()]
+    return _summaries()
 
 
 @app.get("/api/campaigns/{cid}")
@@ -273,8 +280,7 @@ def _ranked_insights(insights: list[str]) -> list[str]:
 
 @app.get("/api/overview")
 def overview():
-    dirs = _campaign_dirs()
-    summaries = [_summary(d) for d in dirs]
+    summaries = _summaries()
     done = [s for s in summaries if s["status"].get("state") == "completed"]
     latest = done[0] if done else None
     analysis = _read_json(results_dir() / latest["id"] / "analysis.json") if latest else None

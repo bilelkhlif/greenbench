@@ -1,0 +1,650 @@
+{
+  "id": "20261210-104958-full",
+  "created_at": "2026-12-10T09:49:58.136044+00:00",
+  "config": {
+    "preset": "full",
+    "studies": [
+      "cnn-convolution",
+      "cnn-batching"
+    ],
+    "scale": "medium",
+    "repetitions": 30,
+    "warmups": 3,
+    "cooldown_s": 1.0,
+    "idle_s": 20.0,
+    "meter": "auto",
+    "seed": 96198,
+    "notes": "CNN inference extension, machine B (Intel i7-13700H, Windows 11)",
+    "campaign_id": "20261210-104958-full"
+  },
+  "environment": {
+    "greenbench": "0.7.0",
+    "os": {
+      "system": "Windows",
+      "release": "11",
+      "version": "10.0.26300",
+      "machine": "AMD64"
+    },
+    "python": {
+      "version": "3.11.0",
+      "implementation": "CPython"
+    },
+    "cpu": {
+      "name": "13th Gen Intel(R) Core(TM) i7-13700H",
+      "physical_cores": 14,
+      "logical_cpus": 20,
+      "max_mhz": 2400,
+      "tdp_w": 45.0,
+      "tdp_source": "nominal TDP of the Core i7-13700H family"
+    },
+    "memory_gb": 23.6,
+    "power": {
+      "ac_plugged": true,
+      "battery_percent": 98,
+      "plan": "Balanced"
+    },
+    "virtualization": {
+      "container": false,
+      "wsl": false,
+      "vm_guest": false,
+      "virtualized": false
+    },
+    "libraries": {
+      "numpy": "2.4.6",
+      "pyarrow": "26.0.1",
+      "scipy": "1.17.1",
+      "psutil": "7.2.2"
+    },
+    "meters": {
+      "emi": {
+        "available": true,
+        "name": "emi",
+        "kind": "hardware",
+        "domains": [
+          "pkg",
+          "cores",
+          "dram",
+          "gpu"
+        ],
+        "primary_domain": "pkg",
+        "provider": "Microsoft/PPM",
+        "interface": "Windows Energy Meter Interface (EMI)",
+        "channels": {
+          "RAPL_Package0_PKG": "pkg",
+          "RAPL_Package0_DRAM": "dram",
+          "RAPL_Package0_PP0": "cores",
+          "RAPL_Package0_PP1": "gpu"
+        },
+        "slow_domains": []
+      },
+      "rapl": {
+        "available": false,
+        "reason": "no /sys/class/powercap (not Linux, or RAPL not exposed, e.g. inside a VM)"
+      }
+    }
+  },
+  "primary_meter": {
+    "name": "emi",
+    "kind": "hardware",
+    "domains": [
+      "pkg",
+      "cores",
+      "dram",
+      "gpu"
+    ],
+    "primary_domain": "pkg",
+    "provider": "Microsoft/PPM",
+    "interface": "Windows Energy Meter Interface (EMI)",
+    "channels": {
+      "RAPL_Package0_PKG": "pkg",
+      "RAPL_Package0_DRAM": "dram",
+      "RAPL_Package0_PP0": "cores",
+      "RAPL_Package0_PP1": "gpu"
+    },
+    "slow_domains": []
+  },
+  "studies": {
+    "cnn-convolution": {
+      "id": "cnn-convolution",
+      "title": "CNN inference: convolution algorithm",
+      "question": "Which convolution algorithm predicts the same labels with the least energy, and is float32 worth its changed labels?",
+      "workload": "cnn",
+      "factors": {
+        "variant": [
+          "im2col",
+          "direct",
+          "fft",
+          "winograd",
+          "im2col_fp32"
+        ]
+      },
+      "baseline": {
+        "variant": "im2col"
+      },
+      "fixed": {
+        "batch_size": 64
+      },
+      "group_by": [],
+      "fallback_baselines": [],
+      "default": false,
+      "configs": [
+        "cnn/im2col/batch_size=64",
+        "cnn/direct/batch_size=64",
+        "cnn/fft/batch_size=64",
+        "cnn/winograd/batch_size=64",
+        "cnn/im2col_fp32/batch_size=64"
+      ]
+    },
+    "cnn-batching": {
+      "id": "cnn-batching",
+      "title": "CNN inference: batch size",
+      "question": "How much energy does batching images save when the predictions are identical?",
+      "workload": "cnn",
+      "factors": {
+        "batch_size": [
+          1,
+          8,
+          64,
+          256
+        ]
+      },
+      "baseline": {
+        "batch_size": 1
+      },
+      "fixed": {
+        "variant": "im2col"
+      },
+      "group_by": [],
+      "fallback_baselines": [],
+      "default": false,
+      "configs": [
+        "cnn/im2col/batch_size=1",
+        "cnn/im2col/batch_size=8",
+        "cnn/im2col/batch_size=64",
+        "cnn/im2col/batch_size=256"
+      ]
+    }
+  },
+  "configs": [
+    {
+      "key": "cnn/im2col/batch_size=64",
+      "workload": "cnn",
+      "variant": "im2col",
+      "params": {
+        "batch_size": 64
+      },
+      "label": "im2col + GEMM",
+      "studies": [
+        "cnn-convolution",
+        "cnn-batching"
+      ],
+      "labels": {
+        "cnn-convolution": "im2col + GEMM",
+        "cnn-batching": "batches of 64"
+      },
+      "skipped": null
+    },
+    {
+      "key": "cnn/direct/batch_size=64",
+      "workload": "cnn",
+      "variant": "direct",
+      "params": {
+        "batch_size": 64
+      },
+      "label": "Direct (shift & accumulate)",
+      "studies": [
+        "cnn-convolution"
+      ],
+      "labels": {
+        "cnn-convolution": "Direct (shift & accumulate)"
+      },
+      "skipped": null
+    },
+    {
+      "key": "cnn/fft/batch_size=64",
+      "workload": "cnn",
+      "variant": "fft",
+      "params": {
+        "batch_size": 64
+      },
+      "label": "FFT convolution",
+      "studies": [
+        "cnn-convolution"
+      ],
+      "labels": {
+        "cnn-convolution": "FFT convolution"
+      },
+      "skipped": null
+    },
+    {
+      "key": "cnn/winograd/batch_size=64",
+      "workload": "cnn",
+      "variant": "winograd",
+      "params": {
+        "batch_size": 64
+      },
+      "label": "Winograd F(2\u00d72,3\u00d73)",
+      "studies": [
+        "cnn-convolution"
+      ],
+      "labels": {
+        "cnn-convolution": "Winograd F(2\u00d72,3\u00d73)"
+      },
+      "skipped": null
+    },
+    {
+      "key": "cnn/im2col_fp32/batch_size=64",
+      "workload": "cnn",
+      "variant": "im2col_fp32",
+      "params": {
+        "batch_size": 64
+      },
+      "label": "im2col + GEMM, float32",
+      "studies": [
+        "cnn-convolution"
+      ],
+      "labels": {
+        "cnn-convolution": "im2col + GEMM, float32"
+      },
+      "skipped": null
+    },
+    {
+      "key": "cnn/im2col/batch_size=1",
+      "workload": "cnn",
+      "variant": "im2col",
+      "params": {
+        "batch_size": 1
+      },
+      "label": "1 image at a time",
+      "studies": [
+        "cnn-batching"
+      ],
+      "labels": {
+        "cnn-batching": "1 image at a time"
+      },
+      "skipped": null
+    },
+    {
+      "key": "cnn/im2col/batch_size=8",
+      "workload": "cnn",
+      "variant": "im2col",
+      "params": {
+        "batch_size": 8
+      },
+      "label": "batches of 8",
+      "studies": [
+        "cnn-batching"
+      ],
+      "labels": {
+        "cnn-batching": "batches of 8"
+      },
+      "skipped": null
+    },
+    {
+      "key": "cnn/im2col/batch_size=256",
+      "workload": "cnn",
+      "variant": "im2col",
+      "params": {
+        "batch_size": 256
+      },
+      "label": "batches of 256",
+      "studies": [
+        "cnn-batching"
+      ],
+      "labels": {
+        "cnn-batching": "batches of 256"
+      },
+      "skipped": null
+    }
+  ],
+  "idle": [
+    {
+      "at": "2026-12-10T09:50:20.167201+00:00",
+      "seconds": 20.017860800027847,
+      "average": {
+        "pkg_w": 15.884287395903913,
+        "cores_w": 7.504789123171112,
+        "dram_w": 0.0,
+        "gpu_w": 2.674605620333129
+      },
+      "samples": [
+        {
+          "pkg_w": 16.94538755195857,
+          "cores_w": 7.7473893994623095
+        },
+        {
+          "pkg_w": 15.648234504946341,
+          "cores_w": 7.308146534903944
+        },
+        {
+          "pkg_w": 15.988737903771264,
+          "cores_w": 7.503959515466354
+        },
+        {
+          "pkg_w": 16.172621011930413,
+          "cores_w": 7.445633221602179
+        },
+        {
+          "pkg_w": 15.87417869082132,
+          "cores_w": 7.619654548511188
+        },
+        {
+          "pkg_w": 16.463459895396344,
+          "cores_w": 7.750572687455836
+        },
+        {
+          "pkg_w": 17.025028207634573,
+          "cores_w": 8.70786149598548
+        },
+        {
+          "pkg_w": 16.365866896024272,
+          "cores_w": 7.4224570419822555
+        },
+        {
+          "pkg_w": 13.83040066874211,
+          "cores_w": 5.7863566904827515
+        },
+        {
+          "pkg_w": 16.880760645646617,
+          "cores_w": 8.061600941837588
+        },
+        {
+          "pkg_w": 16.23312961779163,
+          "cores_w": 7.396250541014666
+        },
+        {
+          "pkg_w": 16.78347423109961,
+          "cores_w": 7.875118971152645
+        },
+        {
+          "pkg_w": 14.525072806677272,
+          "cores_w": 6.598763079276645
+        },
+        {
+          "pkg_w": 15.308591280691328,
+          "cores_w": 6.877823252560493
+        },
+        {
+          "pkg_w": 16.68688765295937,
+          "cores_w": 7.86441979906508
+        },
+        {
+          "pkg_w": 14.677645315332807,
+          "cores_w": 5.877217132005202
+        },
+        {
+          "pkg_w": 16.27781656488745,
+          "cores_w": 8.59026686984763
+        },
+        {
+          "pkg_w": 15.880143301427688,
+          "cores_w": 8.40447069421162
+        },
+        {
+          "pkg_w": 15.224189365353766,
+          "cores_w": 8.082169073322827
+        },
+        {
+          "pkg_w": 14.941680549755949,
+          "cores_w": 7.213626673615495
+        }
+      ],
+      "system_cpu_percent": 19.9
+    },
+    {
+      "at": "2026-12-10T09:53:33.252238+00:00",
+      "seconds": 5.002109900000505,
+      "average": {
+        "pkg_w": 16.639610017605197,
+        "cores_w": 10.547402407377184,
+        "dram_w": 0.0,
+        "gpu_w": 1.0259652627781712
+      },
+      "samples": [
+        {
+          "pkg_w": 15.732468777760879,
+          "cores_w": 9.66586833926405
+        },
+        {
+          "pkg_w": 16.295555983828166,
+          "cores_w": 10.212320058810409
+        },
+        {
+          "pkg_w": 17.70205931854408,
+          "cores_w": 11.777324785844861
+        },
+        {
+          "pkg_w": 17.894905527577773,
+          "cores_w": 11.737010498043956
+        },
+        {
+          "pkg_w": 15.473504071498628,
+          "cores_w": 9.35246100160899
+        }
+      ],
+      "system_cpu_percent": 9.6
+    },
+    {
+      "at": "2026-12-10T09:55:57.300240+00:00",
+      "seconds": 5.002051700023003,
+      "average": {
+        "pkg_w": 9.091869441834396,
+        "cores_w": 4.030568096421573,
+        "dram_w": 0.0,
+        "gpu_w": 0.04297516613015561
+      },
+      "samples": [
+        {
+          "pkg_w": 8.22490861283883,
+          "cores_w": 3.035550630578
+        },
+        {
+          "pkg_w": 11.05682865207393,
+          "cores_w": 5.803722468493395
+        },
+        {
+          "pkg_w": 11.587813968746902,
+          "cores_w": 6.349807100932943
+        },
+        {
+          "pkg_w": 7.419245513720002,
+          "cores_w": 2.657436296588848
+        },
+        {
+          "pkg_w": 7.174838156405335,
+          "cores_w": 2.30799288205576
+        }
+      ],
+      "system_cpu_percent": 5.3
+    },
+    {
+      "at": "2026-12-10T09:58:10.213603+00:00",
+      "seconds": 5.0041578999953344,
+      "average": {
+        "pkg_w": 6.497611516220478,
+        "cores_w": 1.8225551990746156,
+        "dram_w": 0.0,
+        "gpu_w": 0.0005485438418679042
+      },
+      "samples": [
+        {
+          "pkg_w": 6.161635249937469,
+          "cores_w": 1.375449365057452
+        },
+        {
+          "pkg_w": 5.9486479321739125,
+          "cores_w": 1.3781393069812362
+        },
+        {
+          "pkg_w": 5.4998511749607735,
+          "cores_w": 1.0628038073648876
+        },
+        {
+          "pkg_w": 5.459843335165887,
+          "cores_w": 0.9572373430161606
+        },
+        {
+          "pkg_w": 9.419419551716494,
+          "cores_w": 4.339556592550729
+        }
+      ],
+      "system_cpu_percent": 4.8
+    },
+    {
+      "at": "2026-12-10T10:00:20.258729+00:00",
+      "seconds": 5.003148999996483,
+      "average": {
+        "pkg_w": 7.0920660169909695,
+        "cores_w": 2.074425926797795,
+        "dram_w": 0.0,
+        "gpu_w": 0.0016825408155324852
+      },
+      "samples": [
+        {
+          "pkg_w": 5.914862312406015,
+          "cores_w": 1.1376188844875859
+        },
+        {
+          "pkg_w": 7.072664333968816,
+          "cores_w": 2.1036133046313457
+        },
+        {
+          "pkg_w": 6.908720449212287,
+          "cores_w": 1.6979291247872994
+        },
+        {
+          "pkg_w": 6.469549431105217,
+          "cores_w": 1.5400408079280734
+        },
+        {
+          "pkg_w": 9.096588495485564,
+          "cores_w": 3.8956625150121544
+        }
+      ],
+      "system_cpu_percent": 4.4
+    },
+    {
+      "at": "2026-12-10T10:01:33.013826+00:00",
+      "seconds": 20.010126299981494,
+      "average": {
+        "pkg_w": 9.167559277153877,
+        "cores_w": 4.003068486481736,
+        "dram_w": 0.0,
+        "gpu_w": 0.028411614733330672
+      },
+      "samples": [
+        {
+          "pkg_w": 8.684981867106108,
+          "cores_w": 3.400366814853441
+        },
+        {
+          "pkg_w": 9.201101711755111,
+          "cores_w": 4.022074262597426
+        },
+        {
+          "pkg_w": 10.43225096291243,
+          "cores_w": 4.94871474099799
+        },
+        {
+          "pkg_w": 6.59877128976128,
+          "cores_w": 1.6464300901766553
+        },
+        {
+          "pkg_w": 11.72441973952659,
+          "cores_w": 6.049826440155156
+        },
+        {
+          "pkg_w": 6.537047144966888,
+          "cores_w": 1.8502089335859924
+        },
+        {
+          "pkg_w": 6.578358955963251,
+          "cores_w": 1.59548749189793
+        },
+        {
+          "pkg_w": 6.248563492263888,
+          "cores_w": 1.59416320623925
+        },
+        {
+          "pkg_w": 7.05087636741082,
+          "cores_w": 2.2275613052380527
+        },
+        {
+          "pkg_w": 10.738969694865697,
+          "cores_w": 5.407285238418145
+        },
+        {
+          "pkg_w": 11.466722262205103,
+          "cores_w": 6.4038728070912665
+        },
+        {
+          "pkg_w": 18.252717905086307,
+          "cores_w": 11.9337447958324
+        },
+        {
+          "pkg_w": 8.73816077613186,
+          "cores_w": 3.0631634187479615
+        },
+        {
+          "pkg_w": 8.195060718700216,
+          "cores_w": 3.1812860660579028
+        },
+        {
+          "pkg_w": 11.573084931871024,
+          "cores_w": 6.083607174316382
+        },
+        {
+          "pkg_w": 9.111899488085434,
+          "cores_w": 3.990808773460435
+        },
+        {
+          "pkg_w": 7.707947825575706,
+          "cores_w": 2.8752909257618446
+        },
+        {
+          "pkg_w": 7.236851601952491,
+          "cores_w": 2.5634187249735687
+        },
+        {
+          "pkg_w": 7.414471586847691,
+          "cores_w": 2.6147915642122834
+        },
+        {
+          "pkg_w": 9.872055339993537,
+          "cores_w": 4.619659423698796
+        }
+      ],
+      "system_cpu_percent": 6.1
+    }
+  ],
+  "dataset": {
+    "scale": "medium",
+    "seed": 20261104,
+    "rows": {
+      "customers": 200000,
+      "orders": 2000000,
+      "documents": 50000,
+      "events": 2000000,
+      "kv": 2000000
+    },
+    "bytes": {
+      "customers": {
+        "parquet-snappy": 2083491
+      },
+      "orders": {
+        "parquet-snappy": 36754269
+      },
+      "documents": {
+        "parquet-snappy": 5272349
+      },
+      "events": {
+        "parquet-snappy": 14351927
+      },
+      "kv": {
+        "parquet-snappy": 30003053
+      }
+    }
+  },
+  "finished_at": "2026-12-10T10:01:33.013826+00:00",
+  "state": "completed"
+}

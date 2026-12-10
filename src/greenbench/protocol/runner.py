@@ -17,6 +17,7 @@ import os
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -78,6 +79,29 @@ def write_json(path: Path, data) -> None:
     os.replace(tmp, path)
 
 
+@contextmanager
+def keep_awake():
+    """Stop Windows from sleeping or switching the display off during a campaign.
+
+    Launching runs does not count as user activity, so a laptop enters standby in the middle of a
+    run, which then lasts until somebody wakes the machine. Display power also moves the idle
+    baseline. The request ends with the campaign; no system setting is changed.
+    """
+    if sys.platform != "win32":
+        yield
+        return
+    import ctypes
+
+    ES_CONTINUOUS, ES_SYSTEM_REQUIRED, ES_DISPLAY_REQUIRED = 0x80000000, 0x1, 0x2
+    set_state = ctypes.windll.kernel32.SetThreadExecutionState
+    set_state.argtypes, set_state.restype = [ctypes.c_uint32], ctypes.c_uint32
+    set_state(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED)
+    try:
+        yield
+    finally:
+        set_state(ES_CONTINUOUS)
+
+
 def measure_idle(meter, seconds: float, window: float = 1.0) -> dict:
     """Package power with nothing running, plus how busy the rest of the machine was."""
     if meter is None or seconds <= 0:
@@ -118,6 +142,10 @@ class Runner:
         write_json(self.status_path, self.status)
 
     def run(self) -> Path:
+        with keep_awake():
+            return self._run()
+
+    def _run(self) -> Path:
         cfg = self.cfg
         configs, members = expand(cfg.studies)
         plan = schedule(configs, cfg.repetitions, cfg.warmups, cfg.seed)

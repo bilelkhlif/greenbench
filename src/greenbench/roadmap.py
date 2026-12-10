@@ -63,6 +63,7 @@ DOCS = {
     "state-of-the-art": ("01-state-of-the-art.md", "State of the art"),
     "measurement-protocol": ("02-measurement-protocol.md", "Measurement protocol"),
     "week-7-report": ("03-week-7-campaign-report.md", "Week-7 campaign report"),
+    "cnn-extension": ("04-cnn-inference-extension.md", "Extension: CNN inference"),
 }
 
 

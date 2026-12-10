@@ -34,6 +34,18 @@ Tutored project, SUP'COM INDP3 SIA, 2026–2027 · Bajar Omar & Khlif Bilel · s
 
 ![Results: text search, energy and time as queries accumulate](docs/img/results-text-search.png)
 
+## Extension: CNN inference
+
+Outside the project proposal, the same protocol was applied to a small convolutional network, on a second laptop (Intel Core i7-13700H): 8 configurations × 30 repetitions, 240 of 240 runs valid.
+
+| Study | Finding |
+|---|---|
+| Convolution algorithm | **im2col + GEMM is the most frugal exact algorithm**; Winograd uses 62 % more energy, FFT 71 %, direct convolution 131 %. |
+| Precision | **float32 cuts energy by 41 %** versus float64, with none of the 1,024 predicted labels changed. |
+| Batch size | One image at a time is the most frugal; batches of 8 to 256 use 57–67 % more energy. |
+
+Details and limits: [CNN extension report](docs/04-cnn-inference-extension.md). To run it: `greenbench run --preset full --studies cnn-convolution,cnn-batching`.
+
 ## Quick start
 
 Requirements: Python 3.10+ (3.11 used for the campaign). Node.js 20+ is only needed to rebuild the dashboard.
@@ -83,6 +95,7 @@ Details: [measurement protocol](docs/02-measurement-protocol.md).
 | Text search (keyword AND queries over tickets) | regex full scan, inverted index | 1–100 queries |
 | Streaming aggregation (5-min windows sliding every minute) | batch recompute, incremental panes, HyperLogLog, 10 % sample | storage |
 | Indexing (point + range lookups) | full scan, B+-tree, hash index | 1,000–100,000 queries |
+| CNN inference (optional extension, opt-in) | im2col + GEMM, direct, FFT, Winograd, im2col in float32 | batch size 1–256 |
 
 Every exact variant must reproduce the reference checksum or the run is discarded; approximate variants are scored on their relative error.
 
@@ -92,12 +105,12 @@ Every exact variant must reproduce the reference checksum or the run is discarde
 src/greenbench/
   meters/       Windows EMI and Linux RAPL readers, software energy model
   data/         seeded multi-source dataset generator, storage formats (CSV, JSON, Parquet × codecs)
-  workloads/    the four tasks and their variants
+  workloads/    the four tasks, the CNN extension, and their variants
   protocol/     study plans, isolated worker, campaign runner, reference results
   analysis/     statistics, recommendations, Markdown report
   server/       FastAPI backend + built dashboard (static/)
 web/            dashboard source (React + Vite + Motion): dark "aurora" theme, animated page transitions
-docs/           deliverables: state of the art, protocol, week-7 report
+docs/           deliverables: state of the art, protocol, week-7 report, CNN extension
 results/        campaign outputs: campaign.json, runs.jsonl, analysis.json, report.md
 tests/          pytest suite (variant equivalence, data structures, statistics, meters, API)
 ```
@@ -105,7 +118,7 @@ tests/          pytest suite (variant equivalence, data structures, statistics, 
 ## Development
 
 ```bash
-pytest                          # 46 tests, ~25 s
+pytest                          # 65 tests, ~40 s
 cd web && npm install && npm run build   # rebuilds src/greenbench/server/static
 npm run dev                     # dashboard with hot reload on :5173 (API proxied to :8000)
 ```
@@ -128,7 +141,7 @@ On Linux the Docker image pins the environment: `docker build -t greenbench .`, 
 
 ## Limitations
 
-One reference machine so far; package energy only (no DRAM or storage domain on this laptop); AMD's RAPL values come from an on-chip power model, so relative differences are more trustworthy than absolute joules. Weeks 8–9 add a Linux/Intel machine and 30-repetition campaigns.
+One reference machine so far for the data-processing workloads (the CNN extension ran on another); package energy only (no DRAM or storage domain on this laptop); AMD's RAPL values come from an on-chip power model, so relative differences are more trustworthy than absolute joules. Weeks 8–9 add a Linux/Intel machine and 30-repetition campaigns.
 
 ## License
 

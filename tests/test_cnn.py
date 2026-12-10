@@ -77,3 +77,28 @@ def test_cnn_campaign_end_to_end(tiny_dir):
     analysis = json.loads((out / "analysis.json").read_text())
     assert analysis["quality"]["valid"] == 10
     assert analysis["studies"][0]["groups"][0]["baseline"] == "cnn/im2col/batch_size=64"
+
+
+def test_opt_in_campaigns_do_not_become_the_headline(monkeypatch):
+    from greenbench.server import app as api
+
+    fake = {"20270102": ["cnn-convolution"], "20270101": ["indexing", "cnn-batching"], "20261231": ["text-search"]}
+    monkeypatch.setattr(api, "_campaign_dirs", lambda: list(fake))
+    monkeypatch.setattr(api, "_summary", lambda d: {"id": d, "studies": fake[d]})
+    assert [s["id"] for s in api._summaries()] == ["20270101", "20261231", "20270102"]
+
+
+def test_keep_awake_is_released(monkeypatch):
+    import sys
+
+    from greenbench.protocol.runner import keep_awake
+
+    with pytest.raises(RuntimeError):  # released even when the campaign fails
+        with keep_awake():
+            raise RuntimeError
+    if sys.platform == "win32":
+        import ctypes
+
+        # The call returns the previous state: only ES_CONTINUOUS (no request) may remain.
+        previous = ctypes.windll.kernel32.SetThreadExecutionState(0x80000000) & 0xFFFFFFFF
+        assert previous == 0x80000000

@@ -188,6 +188,8 @@ export interface WorkloadInfo {
 }
 
 export interface StudyInfo {
+  /** Part of a campaign when no study is named; the CNN studies are opt-in. */
+  default: boolean;
   id: string;
   title: string;
   question: string;

@@ -7,7 +7,7 @@ import { reveal } from "../components/motion";
 import { PageHeader, Skeleton } from "../components/ui";
 import type { WorkloadInfo } from "../types";
 
-const KNOB_LABELS: Record<string, string> = { threads: "threads", storage: "storage format", n_queries: "query count" };
+const KNOB_LABELS: Record<string, string> = { threads: "threads", storage: "storage format", n_queries: "query count", batch_size: "batch size" };
 
 function Illustration({ name }: { name: string }) {
   // Light on the dark media panel: mint strokes, amber highlights, faint glass rows.
@@ -63,6 +63,22 @@ function Illustration({ name }: { name: string }) {
       </svg>
     );
   }
+  if (name === "cnn") {
+    // An image, shrinking stacks of feature maps, then the class scores.
+    const stacks = [{ x: 112, s: 62, n: 3 }, { x: 180, s: 42, n: 4 }, { x: 238, s: 24, n: 5 }];
+    return (
+      <svg viewBox="0 0 320 150" width="100%" height="100%" aria-hidden="true" className="illus deco">
+        {Array.from({ length: 25 }, (_, i) => (
+          <rect key={i} x={22 + (i % 5) * 14} y={40 + Math.floor(i / 5) * 14} width={12} height={12} rx={2} fill={(i % 5 + Math.floor(i / 5)) % 3 ? t : g} />
+        ))}
+        <rect x={35} y={53} width={42} height={42} rx={4} fill="none" stroke={m} strokeWidth={2.5} className="blink" />
+        {stacks.map(({ x, s, n }) => Array.from({ length: n }, (_, i) => (
+          <rect key={`${x}-${i}`} x={x + i * 5} y={75 - s / 2 + i * 4 - n * 2} width={s * 0.7} height={s} rx={4} fill="rgba(13,20,31,0.9)" stroke={g2} strokeWidth={1.5} />
+        )))}
+        {[0, 1, 2, 3, 4].map((i) => <rect key={i} x={288} y={45 + i * 13} width={i === 2 ? 22 : 10} height={8} rx={3} fill={i === 2 ? m : t} />)}
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 320 150" width="100%" height="100%" aria-hidden="true" className="illus deco">
       <rect x={130} y={14} width={60} height={22} rx={6} fill={g} />
@@ -87,7 +103,7 @@ export default function Workloads() {
   return (
     <>
       <PageHeader eyebrow="Methodology · slide 6" title="What we benchmark"
-        description="Four representative data-processing tasks over seeded multi-source data. Each has implementation variants that must return the same result, plus cross-cutting knobs: storage format, compression, parallelism and query volume." />
+        description="Four representative data-processing tasks over seeded multi-source data. Each has implementation variants that must return the same result, plus cross-cutting knobs: storage format, compression, parallelism and query volume. CNN inference is an optional extension, measured in its own campaign." />
       <div className="content">
         {!data ? <Skeleton height={400} /> : (
           <div className="grid grid-2">
@@ -107,7 +123,7 @@ export default function Workloads() {
                   <div className="pc-body">
                     <div className="title-m">Variants compared</div>
                     <div className="label-m">
-                      knobs: {Object.keys(w.knobs).map((k) => KNOB_LABELS[k] ?? k).join(" · ")} · inputs: {w.inputs.join(", ")}
+                      knobs: {Object.keys(w.knobs).map((k) => KNOB_LABELS[k] ?? k).join(" · ")}{w.inputs.length > 0 && <> · inputs: {w.inputs.join(", ")}</>}
                     </div>
                     <p className="body-m">{w.description}</p>
                     <ul className="variant-list">

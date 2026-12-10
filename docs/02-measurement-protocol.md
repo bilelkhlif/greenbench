@@ -95,6 +95,10 @@ The parent appends the record to `runs.jsonl`. Environment variables `PYTHONHASH
 
 Configurations shared by two studies (hash join, 1 thread, Parquet + Snappy) are measured once and reused. Configurations that would take minutes per run are skipped and listed as such (full scans beyond 2,000 index queries). A campaign can be stopped between runs; partial results stay valid.
 
+On Windows, GreenBench asks the system not to sleep or switch the display off while a campaign runs. Starting runs does not count as user activity, so a laptop could otherwise enter standby during a run. The request ends with the campaign and changes no setting; closing the lid still suspends the machine.
+
+Two optional studies cover CNN inference (`--studies cnn-convolution,cnn-batching`). They follow the same protocol but are not part of the default campaign; see the [CNN extension report](04-cnn-inference-extension.md).
+
 ## 8. Validity checks
 
 * **Invalid result:** checksum mismatch, so the run is excluded and counted.

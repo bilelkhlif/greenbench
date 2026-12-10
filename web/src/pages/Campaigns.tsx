@@ -59,7 +59,7 @@ export default function Campaigns() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  const chosen = selected ?? studies?.map((s) => s.id) ?? [];
+  const chosen = selected ?? studies?.filter((s) => s.default).map((s) => s.id) ?? [];
   const running = list?.find((c) => ACTIVE.has(c.status.state));
   const p = presets?.find((x) => x.name === preset);
   const repsN = reps ? Number(reps) : p?.repetitions ?? 0;
