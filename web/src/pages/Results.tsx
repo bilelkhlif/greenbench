@@ -253,7 +253,7 @@ export default function Results() {
             <span className="label-s">Campaign</span>
             <span className="control">
               <select value={cid ?? ""} onChange={(e) => navigate(`/results/${e.target.value}/${tab}`)}>
-                {completed.map((c) => <option key={c.id} value={c.id}>{c.id} · {c.preset}</option>)}
+                {completed.map((c) => <option key={c.id} value={c.id}>{c.id} · {c.preset} · {c.scale} data</option>)}
               </select>
             </span>
           </label>

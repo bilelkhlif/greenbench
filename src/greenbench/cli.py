@@ -134,7 +134,7 @@ def main(argv: list[str] | None = None) -> None:
     s.set_defaults(fn=cmd_meter)
 
     s = sub.add_parser("datasets", help="generate the synthetic multi-source datasets")
-    s.add_argument("--scale", default="medium", choices=["tiny", "small", "medium"])
+    s.add_argument("--scale", default="medium", choices=["tiny", "small", "medium", "large"])
     s.add_argument("--all-storages", action="store_true", help="also write every format/compression copy")
     s.set_defaults(fn=cmd_datasets)
 
@@ -144,7 +144,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--preset", default="standard", choices=["quick", "standard", "full"])
     s.add_argument("--studies", help="comma-separated study ids (default: every data-processing study; "
                    "add cnn-convolution,cnn-batching for CNN inference)")
-    s.add_argument("--scale", choices=["tiny", "small", "medium"])
+    s.add_argument("--scale", choices=["tiny", "small", "medium", "large"])
     s.add_argument("--repetitions", type=int)
     s.add_argument("--warmups", type=int)
     s.add_argument("--cooldown", type=float)

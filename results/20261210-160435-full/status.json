@@ -1,0 +1,13 @@
+{
+  "state": "completed",
+  "done": 286,
+  "total": 286,
+  "measured": 260,
+  "invalid": 0,
+  "errors": 0,
+  "started_at": "2026-12-10T15:04:35.592031+00:00",
+  "current": null,
+  "eta_s": null,
+  "updated_at": "2026-12-10T15:12:22.836044+00:00",
+  "finished_at": "2026-12-10T15:12:21.772821+00:00"
+}

@@ -14,7 +14,7 @@ export default function RoadmapPage() {
   return (
     <>
       <PageHeader eyebrow="Roadmap · slide 10" title="12-week roadmap & deliverables"
-        description={data ? `We are at the end of week ${data.current_week}: the state of the art and the measurement protocol are delivered, and the benchmark campaign has started.` : ""} />
+        description={data ? `We are at the end of week ${data.current_week}: the state of the art, the measurement protocol and the benchmark campaign are delivered. Packaging, the final report and the defense remain.` : ""} />
       <div className="content">
         {!data ? <Skeleton height={320} /> : (
           <>

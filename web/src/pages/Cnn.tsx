@@ -97,8 +97,8 @@ export default function Cnn() {
               <InformationCircleIcon />
               <span>
                 Energy is the <b>dynamic</b> CPU-package energy: what the computation added on top of the idle baseline. Measured on
-                {" "}<b>{campaign?.cpu}</b>, {campaign?.repetitions} repetitions per configuration. Joules from different machines are not
-                comparable, so do not set these figures against the data-processing campaign.
+                {" "}<b>{campaign?.cpu}</b>, {campaign?.repetitions} repetitions per configuration. Joules
+                from different machines are not comparable.
               </span>
             </motion.div>
 

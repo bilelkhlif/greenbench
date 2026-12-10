@@ -1,6 +1,6 @@
 """The 12-week roadmap from the project proposal, with what has been delivered so far."""
 
-CURRENT_WEEK = 7
+CURRENT_WEEK = 9
 
 PHASES = [
     {
@@ -32,16 +32,17 @@ PHASES = [
         ],
     },
     {
-        "id": "campaign", "title": "Benchmark campaign", "weeks": [7, 9], "status": "in-progress",
+        "id": "campaign", "title": "Benchmark campaign", "weeks": [7, 9], "status": "done",
         "summary": "Run & analyze",
         "deliverable": "Benchmark results + statistical analysis",
-        "links": [{"label": "Week-7 campaign report", "doc": "week-7-report"}],
+        "links": [{"label": "Week-7 campaign report", "doc": "week-7-report"},
+                  {"label": "Full campaign report", "doc": "full-campaign"}],
         "tasks": [
             {"week": 7, "status": "done", "text": "Pilot campaign on machine A (5 studies, 10 repetitions per "
              "configuration), first statistical analysis, results dashboard."},
-            {"week": 8, "status": "todo", "text": "Full campaign (30 repetitions) and a second machine: Linux with "
-             "RAPL, run from the pinned Docker image."},
-            {"week": 9, "status": "todo", "text": "Final analysis: cross-machine comparison, sensitivity to data "
+            {"week": 8, "status": "done", "text": "Full campaign (30 repetitions) on a second machine, an Intel laptop "
+             "under Windows 11. A Linux machine has not been measured."},
+            {"week": 9, "status": "done", "text": "Final analysis: cross-machine comparison, sensitivity to data "
              "scale, model-vs-hardware validation."},
         ],
     },
@@ -64,6 +65,7 @@ DOCS = {
     "measurement-protocol": ("02-measurement-protocol.md", "Measurement protocol"),
     "week-7-report": ("03-week-7-campaign-report.md", "Week-7 campaign report"),
     "cnn-extension": ("04-cnn-inference-extension.md", "Extension: CNN inference"),
+    "full-campaign": ("05-full-campaign-report.md", "Full campaign report"),
 }
 
 

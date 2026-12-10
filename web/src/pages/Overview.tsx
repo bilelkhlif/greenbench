@@ -65,7 +65,7 @@ export default function OverviewPage() {
   const { data: live } = useApi<{ available: boolean; watts?: Record<string, number>; reason?: string }>(
     ov && !running && !STATIC ? "/meter/live" : null, 5000);
 
-  const week = ov?.roadmap.current_week ?? 7;
+  const week = ov?.roadmap.current_week ?? 9;
   const latest = ov?.latest;
   const best = ov?.recommendations.find((r) => r.kind === "switch");
   const meter = env ? Object.values(env.meters).find((m) => m.available) : undefined;
@@ -157,7 +157,7 @@ export default function OverviewPage() {
             <div className="card-head">
               <div>
                 <h3 className="title-l">Roadmap: week {week} of 12</h3>
-                <div className="sub body-m">Weeks 1–6 delivered; the benchmark campaign has started.</div>
+                <div className="sub body-m">Weeks 1–9 delivered; packaging, final report and defense remain.</div>
               </div>
               <Link to="/roadmap" className="btn btn-text">Roadmap <ArrowRightIcon /></Link>
             </div>
@@ -176,7 +176,7 @@ export default function OverviewPage() {
             <div className="card-head">
               <div>
                 <h3 className="title-l">Measurement setup</h3>
-                <div className="sub body-m">The machine every number on this dashboard comes from.</div>
+                <div className="sub body-m">The machine running this dashboard; each campaign records its own.</div>
               </div>
               <Link to="/protocol" className="btn btn-text">Protocol <ArrowRightIcon /></Link>
             </div>

@@ -85,7 +85,8 @@ def keep_awake():
 
     Launching runs does not count as user activity, so a laptop enters standby in the middle of a
     run, which then lasts until somebody wakes the machine. Display power also moves the idle
-    baseline. The request ends with the campaign; no system setting is changed.
+    baseline. The request ends with the campaign; no system setting is changed. It cannot prevent
+    the standby triggered by closing the lid.
     """
     if sys.platform != "win32":
         yield

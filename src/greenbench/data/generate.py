@@ -46,6 +46,8 @@ SCALES = {
     "tiny": Scale(customers=2_000, orders=20_000, docs=1_000, events=60_000, kv=50_000, vocab=3_000, users=2_000),
     "small": Scale(customers=50_000, orders=500_000, docs=15_000, events=500_000, kv=500_000),
     "medium": Scale(customers=200_000, orders=2_000_000, docs=50_000, events=2_000_000, kv=2_000_000),
+    # 4x medium: only for the data-scale study (how verdicts move when inputs outgrow the caches)
+    "large": Scale(customers=800_000, orders=8_000_000, docs=200_000, events=8_000_000, kv=8_000_000),
 }
 
 COUNTRIES = ["Tunisia", "France", "Germany", "Italy", "Spain", "Morocco", "Algeria", "Egypt", "Canada",

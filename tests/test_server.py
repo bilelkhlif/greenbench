@@ -20,7 +20,7 @@ def test_catalogue_endpoints(client):
     assert {w["name"] for w in client.get("/api/workloads").json()} == {"joins", "text_search", "streaming", "indexing", "cnn"}
     assert len(client.get("/api/studies").json()) == 7  # 5 data-processing studies + 2 opt-in CNN studies
     assert {p["name"] for p in client.get("/api/presets").json()} == {"quick", "standard", "full"}
-    assert client.get("/api/roadmap").json()["current_week"] == 7
+    assert client.get("/api/roadmap").json()["current_week"] == 9
 
 
 def test_campaign_endpoints(client):
@@ -42,7 +42,7 @@ def test_overview_and_docs(client):
     assert ov["runs_measured"] >= 10
     docs = client.get("/api/docs").json()
     assert {d["slug"] for d in docs} == {"state-of-the-art", "measurement-protocol", "week-7-report",
-                                         "cnn-extension"}
+                                         "cnn-extension", "full-campaign"}
     assert client.get("/api/docs/unknown").status_code == 404
 
 

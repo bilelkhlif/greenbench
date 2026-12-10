@@ -10,13 +10,13 @@ Tutored project, SUP'COM INDP3 SIA, 2026–2027 · Bajar Omar & Khlif Bilel · s
 
 ![GreenBench dashboard: overview](docs/img/overview.png)
 
-## Status: week 7 of 12
+## Status: week 9 of 12
 
 | Weeks | Phase | Deliverable | Status |
 |---|---|---|---|
 | 1–3 | State of the art | [State-of-the-art report](docs/01-state-of-the-art.md) | ✅ delivered |
 | 4–6 | Measurement protocol | [Documented & automated protocol](docs/02-measurement-protocol.md) + this tool | ✅ delivered |
-| 7–9 | Benchmark campaign | [Week-7 campaign report](docs/03-week-7-campaign-report.md) · [raw results](results/) | 🟡 pilot campaign done |
+| 7–9 | Benchmark campaign | [Week-7 pilot](docs/03-week-7-campaign-report.md) · [Full campaign](docs/05-full-campaign-report.md) · [raw results](results/) | ✅ delivered |
 | 10–12 | Packaging & defense | Tool & docs, recommendations report, final report | upcoming |
 
 **Results presentation:** [13 slides with speaker notes](docs/presentation/GreenBench_Results_Presentation.pptx), covering the pilot campaign and the CNN extension.
@@ -35,6 +35,16 @@ Tutored project, SUP'COM INDP3 SIA, 2026–2027 · Bajar Omar & Khlif Bilel · s
 | Meter cross-check | A CPU-time × TDP software model tracks RAPL (Pearson r = 0.996) but **reverses 4 of 45 significant verdicts, all about thread counts**. |
 
 ![Results: text search, energy and time as queries accumulate](docs/img/results-text-search.png)
+
+## Confirmed on a second machine (weeks 8–9)
+
+The full campaign repeated every study 30 times on an Intel Core i7-13700H laptop, then repeated joins and indexing on 4 times less and 4 times more data: 1,390 measured runs, all valid.
+
+* **21 of the 22 comparisons reach the same verdict on both machines, and none is reversed.** The sizes differ: Parquet + Snappy saves 56 % on one machine and 38 % on the other.
+* **A B+-tree uses 63–87 % less energy than a full scan** at 1,000 queries, on all three dataset sizes.
+* **Extra threads still cost energy** on medium and large data; on small data the joins are too short to tell.
+
+Details and limits: [full campaign report](docs/05-full-campaign-report.md).
 
 ## Extension: CNN inference
 
@@ -112,7 +122,7 @@ src/greenbench/
   analysis/     statistics, recommendations, Markdown report
   server/       FastAPI backend + built dashboard (static/)
 web/            dashboard source (React + Vite + Motion): dark "aurora" theme, animated page transitions
-docs/           deliverables: state of the art, protocol, week-7 report, CNN extension
+docs/           deliverables: state of the art, protocol, campaign reports, CNN extension
 results/        campaign outputs: campaign.json, runs.jsonl, analysis.json, report.md
 tests/          pytest suite (variant equivalence, data structures, statistics, meters, API)
 ```
@@ -120,7 +130,7 @@ tests/          pytest suite (variant equivalence, data structures, statistics, 
 ## Development
 
 ```bash
-pytest                          # 65 tests, ~40 s
+pytest                          # 67 tests, ~40 s
 cd web && npm install && npm run build   # rebuilds src/greenbench/server/static
 npm run dev                     # dashboard with hot reload on :5173 (API proxied to :8000)
 ```
@@ -143,7 +153,7 @@ On Linux the Docker image pins the environment: `docker build -t greenbench .`, 
 
 ## Limitations
 
-One reference machine so far for the data-processing workloads (the CNN extension ran on another); package energy only (no DRAM or storage domain on this laptop); AMD's RAPL values come from an on-chip power model, so relative differences are more trustworthy than absolute joules. Weeks 8–9 add a Linux/Intel machine and 30-repetition campaigns.
+Two machines, both laptops under Windows 11; no Linux machine measured yet; package energy only (no DRAM or storage domain on this laptop); AMD's RAPL values come from an on-chip power model, so relative differences are more trustworthy than absolute joules.
 
 ## License
 

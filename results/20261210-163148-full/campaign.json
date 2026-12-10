@@ -1,0 +1,1521 @@
+{
+  "id": "20261210-163148-full",
+  "created_at": "2026-12-10T15:31:48.451708+00:00",
+  "config": {
+    "preset": "full",
+    "studies": [
+      "join-algorithms",
+      "storage-formats",
+      "text-search",
+      "streaming-windows",
+      "indexing"
+    ],
+    "scale": "medium",
+    "repetitions": 30,
+    "warmups": 3,
+    "cooldown_s": 1.0,
+    "idle_s": 20.0,
+    "meter": "auto",
+    "seed": 16708,
+    "notes": "Machine B (Intel i7-13700H, Windows 11): full data-processing campaign on AC power",
+    "campaign_id": "20261210-163148-full"
+  },
+  "environment": {
+    "greenbench": "0.7.0",
+    "os": {
+      "system": "Windows",
+      "release": "11",
+      "version": "10.0.26300",
+      "machine": "AMD64"
+    },
+    "python": {
+      "version": "3.11.0",
+      "implementation": "CPython"
+    },
+    "cpu": {
+      "name": "13th Gen Intel(R) Core(TM) i7-13700H",
+      "physical_cores": 14,
+      "logical_cpus": 20,
+      "max_mhz": 2400,
+      "tdp_w": 45.0,
+      "tdp_source": "nominal TDP of the Core i7-13700H family"
+    },
+    "memory_gb": 23.6,
+    "power": {
+      "ac_plugged": true,
+      "battery_percent": 99,
+      "plan": "Balanced",
+      "cpufreq": null
+    },
+    "virtualization": {
+      "container": false,
+      "wsl": false,
+      "vm_guest": false,
+      "virtualized": false
+    },
+    "libraries": {
+      "numpy": "2.4.6",
+      "pyarrow": "26.0.1",
+      "scipy": "1.17.1",
+      "psutil": "7.2.2"
+    },
+    "meters": {
+      "emi": {
+        "available": true,
+        "name": "emi",
+        "kind": "hardware",
+        "domains": [
+          "pkg",
+          "cores",
+          "dram",
+          "gpu"
+        ],
+        "primary_domain": "pkg",
+        "provider": "Microsoft/PPM",
+        "interface": "Windows Energy Meter Interface (EMI)",
+        "channels": {
+          "RAPL_Package0_PKG": "pkg",
+          "RAPL_Package0_DRAM": "dram",
+          "RAPL_Package0_PP0": "cores",
+          "RAPL_Package0_PP1": "gpu"
+        },
+        "slow_domains": []
+      },
+      "rapl": {
+        "available": false,
+        "reason": "no \\sys\\class\\powercap (not Linux, or RAPL not exposed, e.g. inside a VM)"
+      }
+    }
+  },
+  "primary_meter": {
+    "name": "emi",
+    "kind": "hardware",
+    "domains": [
+      "pkg",
+      "cores",
+      "dram",
+      "gpu"
+    ],
+    "primary_domain": "pkg",
+    "provider": "Microsoft/PPM",
+    "interface": "Windows Energy Meter Interface (EMI)",
+    "channels": {
+      "RAPL_Package0_PKG": "pkg",
+      "RAPL_Package0_DRAM": "dram",
+      "RAPL_Package0_PP0": "cores",
+      "RAPL_Package0_PP1": "gpu"
+    },
+    "slow_domains": []
+  },
+  "studies": {
+    "join-algorithms": {
+      "id": "join-algorithms",
+      "title": "Join algorithm \u00d7 parallelism",
+      "question": "Which join algorithm and thread count compute the same join with the least energy?",
+      "workload": "joins",
+      "factors": {
+        "variant": [
+          "hash",
+          "sort_merge"
+        ],
+        "threads": [
+          1,
+          2,
+          4,
+          8
+        ]
+      },
+      "baseline": {
+        "variant": "hash",
+        "threads": 1
+      },
+      "fixed": {
+        "storage": "parquet-snappy"
+      },
+      "group_by": [],
+      "fallback_baselines": [],
+      "configs": [
+        "joins/hash/storage=parquet-snappy,threads=1",
+        "joins/hash/storage=parquet-snappy,threads=2",
+        "joins/hash/storage=parquet-snappy,threads=4",
+        "joins/hash/storage=parquet-snappy,threads=8",
+        "joins/sort_merge/storage=parquet-snappy,threads=1",
+        "joins/sort_merge/storage=parquet-snappy,threads=2",
+        "joins/sort_merge/storage=parquet-snappy,threads=4",
+        "joins/sort_merge/storage=parquet-snappy,threads=8"
+      ]
+    },
+    "storage-formats": {
+      "id": "storage-formats",
+      "title": "Storage format \u00d7 compression",
+      "question": "How much energy does the on-disk format cost when the computation is identical?",
+      "workload": "joins",
+      "factors": {
+        "storage": [
+          "csv",
+          "csv-zstd",
+          "json",
+          "json-zstd",
+          "parquet",
+          "parquet-snappy",
+          "parquet-zstd"
+        ]
+      },
+      "baseline": {
+        "storage": "csv"
+      },
+      "fixed": {
+        "variant": "hash",
+        "threads": 1
+      },
+      "group_by": [],
+      "fallback_baselines": [],
+      "configs": [
+        "joins/hash/storage=csv,threads=1",
+        "joins/hash/storage=csv-zstd,threads=1",
+        "joins/hash/storage=json,threads=1",
+        "joins/hash/storage=json-zstd,threads=1",
+        "joins/hash/storage=parquet,threads=1",
+        "joins/hash/storage=parquet-snappy,threads=1",
+        "joins/hash/storage=parquet-zstd,threads=1"
+      ]
+    },
+    "text-search": {
+      "id": "text-search",
+      "title": "Full scan vs inverted index",
+      "question": "From how many queries does building an inverted index pay back its energy?",
+      "workload": "text_search",
+      "factors": {
+        "variant": [
+          "regex_scan",
+          "inverted_index"
+        ],
+        "n_queries": [
+          1,
+          10,
+          100
+        ]
+      },
+      "baseline": {
+        "variant": "regex_scan"
+      },
+      "fixed": {
+        "storage": "parquet-snappy"
+      },
+      "group_by": [
+        "n_queries"
+      ],
+      "fallback_baselines": [],
+      "configs": [
+        "text_search/regex_scan/n_queries=1,storage=parquet-snappy",
+        "text_search/regex_scan/n_queries=10,storage=parquet-snappy",
+        "text_search/regex_scan/n_queries=100,storage=parquet-snappy",
+        "text_search/inverted_index/n_queries=1,storage=parquet-snappy",
+        "text_search/inverted_index/n_queries=10,storage=parquet-snappy",
+        "text_search/inverted_index/n_queries=100,storage=parquet-snappy"
+      ]
+    },
+    "streaming-windows": {
+      "id": "streaming-windows",
+      "title": "Batch vs incremental, exact vs approximate",
+      "question": "How much energy do incremental windows and approximate sketches save, and at what accuracy?",
+      "workload": "streaming",
+      "factors": {
+        "variant": [
+          "batch_recompute",
+          "incremental",
+          "approx_hll",
+          "approx_sampling"
+        ]
+      },
+      "baseline": {
+        "variant": "batch_recompute"
+      },
+      "fixed": {
+        "storage": "parquet-snappy"
+      },
+      "group_by": [],
+      "fallback_baselines": [],
+      "configs": [
+        "streaming/batch_recompute/storage=parquet-snappy",
+        "streaming/incremental/storage=parquet-snappy",
+        "streaming/approx_hll/storage=parquet-snappy",
+        "streaming/approx_sampling/storage=parquet-snappy"
+      ]
+    },
+    "indexing": {
+      "id": "indexing",
+      "title": "No index vs B+-tree vs hash index",
+      "question": "Which index answers the query batch with the least energy, build cost included?",
+      "workload": "indexing",
+      "factors": {
+        "variant": [
+          "scan",
+          "btree",
+          "hash_index"
+        ],
+        "n_queries": [
+          1000,
+          100000
+        ]
+      },
+      "baseline": {
+        "variant": "scan"
+      },
+      "fixed": {
+        "storage": "parquet-snappy"
+      },
+      "group_by": [
+        "n_queries"
+      ],
+      "fallback_baselines": [
+        {
+          "variant": "btree"
+        }
+      ],
+      "configs": [
+        "indexing/scan/n_queries=1000,storage=parquet-snappy",
+        "indexing/scan/n_queries=100000,storage=parquet-snappy",
+        "indexing/btree/n_queries=1000,storage=parquet-snappy",
+        "indexing/btree/n_queries=100000,storage=parquet-snappy",
+        "indexing/hash_index/n_queries=1000,storage=parquet-snappy",
+        "indexing/hash_index/n_queries=100000,storage=parquet-snappy"
+      ]
+    }
+  },
+  "configs": [
+    {
+      "key": "joins/hash/storage=parquet-snappy,threads=1",
+      "workload": "joins",
+      "variant": "hash",
+      "params": {
+        "threads": 1,
+        "storage": "parquet-snappy"
+      },
+      "label": "Hash join \u00b7 1 thread",
+      "studies": [
+        "join-algorithms",
+        "storage-formats"
+      ],
+      "labels": {
+        "join-algorithms": "Hash join \u00b7 1 thread",
+        "storage-formats": "Parquet + Snappy"
+      },
+      "skipped": null
+    },
+    {
+      "key": "joins/hash/storage=parquet-snappy,threads=2",
+      "workload": "joins",
+      "variant": "hash",
+      "params": {
+        "threads": 2,
+        "storage": "parquet-snappy"
+      },
+      "label": "Hash join \u00b7 2 threads",
+      "studies": [
+        "join-algorithms"
+      ],
+      "labels": {
+        "join-algorithms": "Hash join \u00b7 2 threads"
+      },
+      "skipped": null
+    },
+    {
+      "key": "joins/hash/storage=parquet-snappy,threads=4",
+      "workload": "joins",
+      "variant": "hash",
+      "params": {
+        "threads": 4,
+        "storage": "parquet-snappy"
+      },
+      "label": "Hash join \u00b7 4 threads",
+      "studies": [
+        "join-algorithms"
+      ],
+      "labels": {
+        "join-algorithms": "Hash join \u00b7 4 threads"
+      },
+      "skipped": null
+    },
+    {
+      "key": "joins/hash/storage=parquet-snappy,threads=8",
+      "workload": "joins",
+      "variant": "hash",
+      "params": {
+        "threads": 8,
+        "storage": "parquet-snappy"
+      },
+      "label": "Hash join \u00b7 8 threads",
+      "studies": [
+        "join-algorithms"
+      ],
+      "labels": {
+        "join-algorithms": "Hash join \u00b7 8 threads"
+      },
+      "skipped": null
+    },
+    {
+      "key": "joins/sort_merge/storage=parquet-snappy,threads=1",
+      "workload": "joins",
+      "variant": "sort_merge",
+      "params": {
+        "threads": 1,
+        "storage": "parquet-snappy"
+      },
+      "label": "Sort-merge join \u00b7 1 thread",
+      "studies": [
+        "join-algorithms"
+      ],
+      "labels": {
+        "join-algorithms": "Sort-merge join \u00b7 1 thread"
+      },
+      "skipped": null
+    },
+    {
+      "key": "joins/sort_merge/storage=parquet-snappy,threads=2",
+      "workload": "joins",
+      "variant": "sort_merge",
+      "params": {
+        "threads": 2,
+        "storage": "parquet-snappy"
+      },
+      "label": "Sort-merge join \u00b7 2 threads",
+      "studies": [
+        "join-algorithms"
+      ],
+      "labels": {
+        "join-algorithms": "Sort-merge join \u00b7 2 threads"
+      },
+      "skipped": null
+    },
+    {
+      "key": "joins/sort_merge/storage=parquet-snappy,threads=4",
+      "workload": "joins",
+      "variant": "sort_merge",
+      "params": {
+        "threads": 4,
+        "storage": "parquet-snappy"
+      },
+      "label": "Sort-merge join \u00b7 4 threads",
+      "studies": [
+        "join-algorithms"
+      ],
+      "labels": {
+        "join-algorithms": "Sort-merge join \u00b7 4 threads"
+      },
+      "skipped": null
+    },
+    {
+      "key": "joins/sort_merge/storage=parquet-snappy,threads=8",
+      "workload": "joins",
+      "variant": "sort_merge",
+      "params": {
+        "threads": 8,
+        "storage": "parquet-snappy"
+      },
+      "label": "Sort-merge join \u00b7 8 threads",
+      "studies": [
+        "join-algorithms"
+      ],
+      "labels": {
+        "join-algorithms": "Sort-merge join \u00b7 8 threads"
+      },
+      "skipped": null
+    },
+    {
+      "key": "joins/hash/storage=csv,threads=1",
+      "workload": "joins",
+      "variant": "hash",
+      "params": {
+        "threads": 1,
+        "storage": "csv"
+      },
+      "label": "CSV",
+      "studies": [
+        "storage-formats"
+      ],
+      "labels": {
+        "storage-formats": "CSV"
+      },
+      "skipped": null
+    },
+    {
+      "key": "joins/hash/storage=csv-zstd,threads=1",
+      "workload": "joins",
+      "variant": "hash",
+      "params": {
+        "threads": 1,
+        "storage": "csv-zstd"
+      },
+      "label": "CSV + Zstd",
+      "studies": [
+        "storage-formats"
+      ],
+      "labels": {
+        "storage-formats": "CSV + Zstd"
+      },
+      "skipped": null
+    },
+    {
+      "key": "joins/hash/storage=json,threads=1",
+      "workload": "joins",
+      "variant": "hash",
+      "params": {
+        "threads": 1,
+        "storage": "json"
+      },
+      "label": "JSON lines",
+      "studies": [
+        "storage-formats"
+      ],
+      "labels": {
+        "storage-formats": "JSON lines"
+      },
+      "skipped": null
+    },
+    {
+      "key": "joins/hash/storage=json-zstd,threads=1",
+      "workload": "joins",
+      "variant": "hash",
+      "params": {
+        "threads": 1,
+        "storage": "json-zstd"
+      },
+      "label": "JSON lines + Zstd",
+      "studies": [
+        "storage-formats"
+      ],
+      "labels": {
+        "storage-formats": "JSON lines + Zstd"
+      },
+      "skipped": null
+    },
+    {
+      "key": "joins/hash/storage=parquet,threads=1",
+      "workload": "joins",
+      "variant": "hash",
+      "params": {
+        "threads": 1,
+        "storage": "parquet"
+      },
+      "label": "Parquet (uncompressed)",
+      "studies": [
+        "storage-formats"
+      ],
+      "labels": {
+        "storage-formats": "Parquet (uncompressed)"
+      },
+      "skipped": null
+    },
+    {
+      "key": "joins/hash/storage=parquet-zstd,threads=1",
+      "workload": "joins",
+      "variant": "hash",
+      "params": {
+        "threads": 1,
+        "storage": "parquet-zstd"
+      },
+      "label": "Parquet + Zstd",
+      "studies": [
+        "storage-formats"
+      ],
+      "labels": {
+        "storage-formats": "Parquet + Zstd"
+      },
+      "skipped": null
+    },
+    {
+      "key": "text_search/regex_scan/n_queries=1,storage=parquet-snappy",
+      "workload": "text_search",
+      "variant": "regex_scan",
+      "params": {
+        "n_queries": 1,
+        "storage": "parquet-snappy"
+      },
+      "label": "Full scan (regex) \u00b7 1 query",
+      "studies": [
+        "text-search"
+      ],
+      "labels": {
+        "text-search": "Full scan (regex) \u00b7 1 query"
+      },
+      "skipped": null
+    },
+    {
+      "key": "text_search/regex_scan/n_queries=10,storage=parquet-snappy",
+      "workload": "text_search",
+      "variant": "regex_scan",
+      "params": {
+        "n_queries": 10,
+        "storage": "parquet-snappy"
+      },
+      "label": "Full scan (regex) \u00b7 10 queries",
+      "studies": [
+        "text-search"
+      ],
+      "labels": {
+        "text-search": "Full scan (regex) \u00b7 10 queries"
+      },
+      "skipped": null
+    },
+    {
+      "key": "text_search/regex_scan/n_queries=100,storage=parquet-snappy",
+      "workload": "text_search",
+      "variant": "regex_scan",
+      "params": {
+        "n_queries": 100,
+        "storage": "parquet-snappy"
+      },
+      "label": "Full scan (regex) \u00b7 100 queries",
+      "studies": [
+        "text-search"
+      ],
+      "labels": {
+        "text-search": "Full scan (regex) \u00b7 100 queries"
+      },
+      "skipped": null
+    },
+    {
+      "key": "text_search/inverted_index/n_queries=1,storage=parquet-snappy",
+      "workload": "text_search",
+      "variant": "inverted_index",
+      "params": {
+        "n_queries": 1,
+        "storage": "parquet-snappy"
+      },
+      "label": "Inverted index \u00b7 1 query",
+      "studies": [
+        "text-search"
+      ],
+      "labels": {
+        "text-search": "Inverted index \u00b7 1 query"
+      },
+      "skipped": null
+    },
+    {
+      "key": "text_search/inverted_index/n_queries=10,storage=parquet-snappy",
+      "workload": "text_search",
+      "variant": "inverted_index",
+      "params": {
+        "n_queries": 10,
+        "storage": "parquet-snappy"
+      },
+      "label": "Inverted index \u00b7 10 queries",
+      "studies": [
+        "text-search"
+      ],
+      "labels": {
+        "text-search": "Inverted index \u00b7 10 queries"
+      },
+      "skipped": null
+    },
+    {
+      "key": "text_search/inverted_index/n_queries=100,storage=parquet-snappy",
+      "workload": "text_search",
+      "variant": "inverted_index",
+      "params": {
+        "n_queries": 100,
+        "storage": "parquet-snappy"
+      },
+      "label": "Inverted index \u00b7 100 queries",
+      "studies": [
+        "text-search"
+      ],
+      "labels": {
+        "text-search": "Inverted index \u00b7 100 queries"
+      },
+      "skipped": null
+    },
+    {
+      "key": "streaming/batch_recompute/storage=parquet-snappy",
+      "workload": "streaming",
+      "variant": "batch_recompute",
+      "params": {
+        "storage": "parquet-snappy"
+      },
+      "label": "Batch recompute",
+      "studies": [
+        "streaming-windows"
+      ],
+      "labels": {
+        "streaming-windows": "Batch recompute"
+      },
+      "skipped": null
+    },
+    {
+      "key": "streaming/incremental/storage=parquet-snappy",
+      "workload": "streaming",
+      "variant": "incremental",
+      "params": {
+        "storage": "parquet-snappy"
+      },
+      "label": "Incremental panes",
+      "studies": [
+        "streaming-windows"
+      ],
+      "labels": {
+        "streaming-windows": "Incremental panes"
+      },
+      "skipped": null
+    },
+    {
+      "key": "streaming/approx_hll/storage=parquet-snappy",
+      "workload": "streaming",
+      "variant": "approx_hll",
+      "params": {
+        "storage": "parquet-snappy"
+      },
+      "label": "Incremental + HyperLogLog",
+      "studies": [
+        "streaming-windows"
+      ],
+      "labels": {
+        "streaming-windows": "Incremental + HyperLogLog"
+      },
+      "skipped": null
+    },
+    {
+      "key": "streaming/approx_sampling/storage=parquet-snappy",
+      "workload": "streaming",
+      "variant": "approx_sampling",
+      "params": {
+        "storage": "parquet-snappy"
+      },
+      "label": "10 % user sample",
+      "studies": [
+        "streaming-windows"
+      ],
+      "labels": {
+        "streaming-windows": "10 % user sample"
+      },
+      "skipped": null
+    },
+    {
+      "key": "indexing/scan/n_queries=1000,storage=parquet-snappy",
+      "workload": "indexing",
+      "variant": "scan",
+      "params": {
+        "n_queries": 1000,
+        "storage": "parquet-snappy"
+      },
+      "label": "No index (full scan) \u00b7 1,000 queries",
+      "studies": [
+        "indexing"
+      ],
+      "labels": {
+        "indexing": "No index (full scan) \u00b7 1,000 queries"
+      },
+      "skipped": null
+    },
+    {
+      "key": "indexing/scan/n_queries=100000,storage=parquet-snappy",
+      "workload": "indexing",
+      "variant": "scan",
+      "params": {
+        "n_queries": 100000,
+        "storage": "parquet-snappy"
+      },
+      "label": "No index (full scan) \u00b7 100,000 queries",
+      "studies": [
+        "indexing"
+      ],
+      "labels": {
+        "indexing": "No index (full scan) \u00b7 100,000 queries"
+      },
+      "skipped": "full scans are capped at 2,000 queries (minutes per run beyond that)"
+    },
+    {
+      "key": "indexing/btree/n_queries=1000,storage=parquet-snappy",
+      "workload": "indexing",
+      "variant": "btree",
+      "params": {
+        "n_queries": 1000,
+        "storage": "parquet-snappy"
+      },
+      "label": "B+-tree \u00b7 1,000 queries",
+      "studies": [
+        "indexing"
+      ],
+      "labels": {
+        "indexing": "B+-tree \u00b7 1,000 queries"
+      },
+      "skipped": null
+    },
+    {
+      "key": "indexing/btree/n_queries=100000,storage=parquet-snappy",
+      "workload": "indexing",
+      "variant": "btree",
+      "params": {
+        "n_queries": 100000,
+        "storage": "parquet-snappy"
+      },
+      "label": "B+-tree \u00b7 100,000 queries",
+      "studies": [
+        "indexing"
+      ],
+      "labels": {
+        "indexing": "B+-tree \u00b7 100,000 queries"
+      },
+      "skipped": null
+    },
+    {
+      "key": "indexing/hash_index/n_queries=1000,storage=parquet-snappy",
+      "workload": "indexing",
+      "variant": "hash_index",
+      "params": {
+        "n_queries": 1000,
+        "storage": "parquet-snappy"
+      },
+      "label": "Hash index \u00b7 1,000 queries",
+      "studies": [
+        "indexing"
+      ],
+      "labels": {
+        "indexing": "Hash index \u00b7 1,000 queries"
+      },
+      "skipped": null
+    },
+    {
+      "key": "indexing/hash_index/n_queries=100000,storage=parquet-snappy",
+      "workload": "indexing",
+      "variant": "hash_index",
+      "params": {
+        "n_queries": 100000,
+        "storage": "parquet-snappy"
+      },
+      "label": "Hash index \u00b7 100,000 queries",
+      "studies": [
+        "indexing"
+      ],
+      "labels": {
+        "indexing": "Hash index \u00b7 100,000 queries"
+      },
+      "skipped": null
+    }
+  ],
+  "idle": [
+    {
+      "at": "2026-12-10T15:32:10.473978+00:00",
+      "seconds": 20.01070590002928,
+      "average": {
+        "pkg_w": 10.797274522822152,
+        "cores_w": 4.948044236574117,
+        "dram_w": 0.0,
+        "gpu_w": 0.006425960235594232
+      },
+      "samples": [
+        {
+          "pkg_w": 10.029702500827655,
+          "cores_w": 3.798707520403664
+        },
+        {
+          "pkg_w": 14.466318827006289,
+          "cores_w": 8.051583208407994
+        },
+        {
+          "pkg_w": 11.320760657323342,
+          "cores_w": 5.255154964844226
+        },
+        {
+          "pkg_w": 11.127494535013867,
+          "cores_w": 5.594876323050093
+        },
+        {
+          "pkg_w": 7.1333887688086,
+          "cores_w": 1.8669780318556588
+        },
+        {
+          "pkg_w": 8.283657754577055,
+          "cores_w": 2.774245595037987
+        },
+        {
+          "pkg_w": 9.678941792265187,
+          "cores_w": 4.481328095674955
+        },
+        {
+          "pkg_w": 6.85991625381889,
+          "cores_w": 2.195451337244556
+        },
+        {
+          "pkg_w": 6.885278652747306,
+          "cores_w": 2.3539033841781327
+        },
+        {
+          "pkg_w": 8.356532671688582,
+          "cores_w": 3.3417229980762664
+        },
+        {
+          "pkg_w": 11.175640369553763,
+          "cores_w": 5.548650728400451
+        },
+        {
+          "pkg_w": 12.415887764612311,
+          "cores_w": 6.354546460265658
+        },
+        {
+          "pkg_w": 12.059849670008944,
+          "cores_w": 5.266276619613569
+        },
+        {
+          "pkg_w": 9.268833017402123,
+          "cores_w": 3.4919338506071558
+        },
+        {
+          "pkg_w": 10.056904655175739,
+          "cores_w": 3.916840670514647
+        },
+        {
+          "pkg_w": 9.67685642196059,
+          "cores_w": 3.517659755537543
+        },
+        {
+          "pkg_w": 10.424462682720204,
+          "cores_w": 4.100846278960847
+        },
+        {
+          "pkg_w": 14.951365146016599,
+          "cores_w": 8.230270395133546
+        },
+        {
+          "pkg_w": 16.079573260968026,
+          "cores_w": 9.899240953957447
+        },
+        {
+          "pkg_w": 15.714423550956523,
+          "cores_w": 8.93374393057456
+        }
+      ],
+      "system_cpu_percent": 13.9
+    },
+    {
+      "at": "2026-12-10T15:35:18.004317+00:00",
+      "seconds": 5.004689699970186,
+      "average": {
+        "pkg_w": 7.31089801642002,
+        "cores_w": 2.2383695436831204,
+        "dram_w": 0.0,
+        "gpu_w": 0.006935295189583768
+      },
+      "samples": [
+        {
+          "pkg_w": 5.606010873501082,
+          "cores_w": 0.572922859799331
+        },
+        {
+          "pkg_w": 6.0728537175649,
+          "cores_w": 0.8122370232690487
+        },
+        {
+          "pkg_w": 7.94653605430087,
+          "cores_w": 3.1416183398564446
+        },
+        {
+          "pkg_w": 8.57970628410518,
+          "cores_w": 3.519649738522804
+        },
+        {
+          "pkg_w": 8.351850897531127,
+          "cores_w": 3.146528005142885
+        }
+      ],
+      "system_cpu_percent": 9.6
+    },
+    {
+      "at": "2026-12-10T15:37:31.253819+00:00",
+      "seconds": 5.00555230001919,
+      "average": {
+        "pkg_w": 6.464323826940177,
+        "cores_w": 2.019504820663733,
+        "dram_w": 0.0,
+        "gpu_w": 0.007116896570848557
+      },
+      "samples": [
+        {
+          "pkg_w": 10.391679589659732,
+          "cores_w": 5.6515157359863295
+        },
+        {
+          "pkg_w": 7.615814498036469,
+          "cores_w": 2.7107663129185635
+        },
+        {
+          "pkg_w": 4.838796075492971,
+          "cores_w": 0.6661394639267152
+        },
+        {
+          "pkg_w": 4.81402905241637,
+          "cores_w": 0.5638068493389158
+        },
+        {
+          "pkg_w": 4.6690890656108115,
+          "cores_w": 0.5104768308651223
+        }
+      ],
+      "system_cpu_percent": 3.2
+    },
+    {
+      "at": "2026-12-10T15:39:58.951076+00:00",
+      "seconds": 5.00438319996465,
+      "average": {
+        "pkg_w": 6.871994134880555,
+        "cores_w": 2.2097764212950475,
+        "dram_w": 0.0,
+        "gpu_w": 0.00861784509206907
+      },
+      "samples": [
+        {
+          "pkg_w": 4.84897708450517,
+          "cores_w": 0.563641676473988
+        },
+        {
+          "pkg_w": 5.065540279280459,
+          "cores_w": 0.656078462647084
+        },
+        {
+          "pkg_w": 10.643574055225747,
+          "cores_w": 5.703660830497268
+        },
+        {
+          "pkg_w": 5.291009481571044,
+          "cores_w": 0.7296262893588159
+        },
+        {
+          "pkg_w": 8.512986779962587,
+          "cores_w": 3.398428697630556
+        }
+      ],
+      "system_cpu_percent": 4.6
+    },
+    {
+      "at": "2026-12-10T15:42:44.573678+00:00",
+      "seconds": 5.002635699987877,
+      "average": {
+        "pkg_w": 6.944690575427413,
+        "cores_w": 2.4795751173308127,
+        "dram_w": 0.0,
+        "gpu_w": 0.007889241585091002
+      },
+      "samples": [
+        {
+          "pkg_w": 14.354653175326112,
+          "cores_w": 9.242679183948141
+        },
+        {
+          "pkg_w": 5.836844327820618,
+          "cores_w": 1.248948799909722
+        },
+        {
+          "pkg_w": 5.0252134964172805,
+          "cores_w": 0.7012805211539918
+        },
+        {
+          "pkg_w": 4.553658269132848,
+          "cores_w": 0.46591602135191673
+        },
+        {
+          "pkg_w": 4.955861282608744,
+          "cores_w": 0.7393940876276053
+        }
+      ],
+      "system_cpu_percent": 2.9
+    },
+    {
+      "at": "2026-12-10T15:45:17.664388+00:00",
+      "seconds": 5.004505699966103,
+      "average": {
+        "pkg_w": 7.349586593744775,
+        "cores_w": 2.944902830199983,
+        "dram_w": 0.0,
+        "gpu_w": 0.008251963905289575
+      },
+      "samples": [
+        {
+          "pkg_w": 5.2609066923526555,
+          "cores_w": 0.7440060202248097
+        },
+        {
+          "pkg_w": 13.210002566116898,
+          "cores_w": 8.604354012196893
+        },
+        {
+          "pkg_w": 5.068851176270629,
+          "cores_w": 0.8051930469928656
+        },
+        {
+          "pkg_w": 4.674875201050305,
+          "cores_w": 0.593661064098723
+        },
+        {
+          "pkg_w": 8.543272687845041,
+          "cores_w": 3.980912979695662
+        }
+      ],
+      "system_cpu_percent": 2.9
+    },
+    {
+      "at": "2026-12-10T15:47:25.121596+00:00",
+      "seconds": 5.003754700010177,
+      "average": {
+        "pkg_w": 7.0549885273913215,
+        "cores_w": 2.6755979865277366,
+        "dram_w": 0.0,
+        "gpu_w": 0.002572268540890554
+      },
+      "samples": [
+        {
+          "pkg_w": 9.693107420564493,
+          "cores_w": 5.382722369430326
+        },
+        {
+          "pkg_w": 4.635877214345392,
+          "cores_w": 0.5803840696392004
+        },
+        {
+          "pkg_w": 10.28978637475701,
+          "cores_w": 5.121879873752794
+        },
+        {
+          "pkg_w": 6.211786311408292,
+          "cores_w": 1.8351093439990847
+        },
+        {
+          "pkg_w": 4.445764686202566,
+          "cores_w": 0.46048490336553316
+        }
+      ],
+      "system_cpu_percent": 3.5
+    },
+    {
+      "at": "2026-12-10T15:49:52.217932+00:00",
+      "seconds": 5.004653699987102,
+      "average": {
+        "pkg_w": 5.168379982265855,
+        "cores_w": 1.1299249334279355,
+        "dram_w": 0.0,
+        "gpu_w": 0.007313193558243636
+      },
+      "samples": [
+        {
+          "pkg_w": 4.460622042232699,
+          "cores_w": 0.5783326316266035
+        },
+        {
+          "pkg_w": 7.8294929766174715,
+          "cores_w": 3.1768897858945184
+        },
+        {
+          "pkg_w": 4.300617032455457,
+          "cores_w": 0.4990551997396056
+        },
+        {
+          "pkg_w": 5.1030606001345555,
+          "cores_w": 0.8778403393277916
+        },
+        {
+          "pkg_w": 4.150158991272735,
+          "cores_w": 0.5175043206221247
+        }
+      ],
+      "system_cpu_percent": 2.9
+    },
+    {
+      "at": "2026-12-10T15:52:33.122298+00:00",
+      "seconds": 5.0038027000264265,
+      "average": {
+        "pkg_w": 5.171428921592666,
+        "cores_w": 1.1361149391291598,
+        "dram_w": 0.0,
+        "gpu_w": 0.005778404812212348
+      },
+      "samples": [
+        {
+          "pkg_w": 4.448433804726647,
+          "cores_w": 0.610731963184245
+        },
+        {
+          "pkg_w": 4.862020273520166,
+          "cores_w": 0.8088633158279454
+        },
+        {
+          "pkg_w": 7.12548151280654,
+          "cores_w": 2.9183394176329505
+        },
+        {
+          "pkg_w": 4.608550648469762,
+          "cores_w": 0.6111977672241108
+        },
+        {
+          "pkg_w": 4.812645878997913,
+          "cores_w": 0.7326507191252948
+        }
+      ],
+      "system_cpu_percent": 2.5
+    },
+    {
+      "at": "2026-12-10T15:54:43.377816+00:00",
+      "seconds": 5.002546500007156,
+      "average": {
+        "pkg_w": 9.398082956090411,
+        "cores_w": 4.525115358507134,
+        "dram_w": 0.0,
+        "gpu_w": 0.05963982559670065
+      },
+      "samples": [
+        {
+          "pkg_w": 14.00976954635,
+          "cores_w": 9.290408105272803
+        },
+        {
+          "pkg_w": 10.141160337725182,
+          "cores_w": 5.168188081204533
+        },
+        {
+          "pkg_w": 9.901799951372846,
+          "cores_w": 4.649170837546083
+        },
+        {
+          "pkg_w": 6.772954179691063,
+          "cores_w": 1.9443479058745134
+        },
+        {
+          "pkg_w": 6.164418308158699,
+          "cores_w": 1.569949595706152
+        }
+      ],
+      "system_cpu_percent": 4.7
+    },
+    {
+      "at": "2026-12-10T15:57:29.031464+00:00",
+      "seconds": 5.003628300037235,
+      "average": {
+        "pkg_w": 5.236405150191409,
+        "cores_w": 1.1252678380540773,
+        "dram_w": 0.0,
+        "gpu_w": 0.0032428466357617113
+      },
+      "samples": [
+        {
+          "pkg_w": 4.747160687024357,
+          "cores_w": 0.6046783297348548
+        },
+        {
+          "pkg_w": 4.154539674776797,
+          "cores_w": 0.5640973779043297
+        },
+        {
+          "pkg_w": 4.670700324596777,
+          "cores_w": 0.554717321903916
+        },
+        {
+          "pkg_w": 4.24933296163303,
+          "cores_w": 0.4501001170190781
+        },
+        {
+          "pkg_w": 8.365691149077946,
+          "cores_w": 3.454283408133719
+        }
+      ],
+      "system_cpu_percent": 2.4
+    },
+    {
+      "at": "2026-12-10T15:59:57.256382+00:00",
+      "seconds": 5.003523299994413,
+      "average": {
+        "pkg_w": 5.760355507967552,
+        "cores_w": 1.6222376743271791,
+        "dram_w": 0.0,
+        "gpu_w": 0.0033770202687690475
+      },
+      "samples": [
+        {
+          "pkg_w": 4.596944271605623,
+          "cores_w": 0.5265966518665623
+        },
+        {
+          "pkg_w": 5.079045617431124,
+          "cores_w": 1.133188582890077
+        },
+        {
+          "pkg_w": 7.7979600178488235,
+          "cores_w": 3.3045283116337223
+        },
+        {
+          "pkg_w": 4.792244387432768,
+          "cores_w": 0.5894263023295346
+        },
+        {
+          "pkg_w": 6.543997331031896,
+          "cores_w": 2.559885938742814
+        }
+      ],
+      "system_cpu_percent": 2.7
+    },
+    {
+      "at": "2026-12-10T16:02:03.771814+00:00",
+      "seconds": 5.0034900000318885,
+      "average": {
+        "pkg_w": 5.7121643095352095,
+        "cores_w": 1.190669713101272,
+        "dram_w": 0.0,
+        "gpu_w": 0.003218553929239982
+      },
+      "samples": [
+        {
+          "pkg_w": 7.040033407117193,
+          "cores_w": 2.4371785244541706
+        },
+        {
+          "pkg_w": 5.4006597426529,
+          "cores_w": 0.9797986181318099
+        },
+        {
+          "pkg_w": 6.002598664075577,
+          "cores_w": 1.2287560692973722
+        },
+        {
+          "pkg_w": 5.25526557468443,
+          "cores_w": 0.6731017156142686
+        },
+        {
+          "pkg_w": 4.862989602161955,
+          "cores_w": 0.6357004635607195
+        }
+      ],
+      "system_cpu_percent": 3.6
+    },
+    {
+      "at": "2026-12-10T16:04:54.276648+00:00",
+      "seconds": 5.0035477000055835,
+      "average": {
+        "pkg_w": 9.774109877902331,
+        "cores_w": 4.8110967344172515,
+        "dram_w": 0.0,
+        "gpu_w": 0.014958785902899816
+      },
+      "samples": [
+        {
+          "pkg_w": 9.417288167456658,
+          "cores_w": 4.410253552104642
+        },
+        {
+          "pkg_w": 12.514851776478858,
+          "cores_w": 7.579923111924712
+        },
+        {
+          "pkg_w": 13.073537930084141,
+          "cores_w": 7.706400728103097
+        },
+        {
+          "pkg_w": 7.0003061190092915,
+          "cores_w": 2.1007809558351465
+        },
+        {
+          "pkg_w": 6.8670405994743025,
+          "cores_w": 2.2611440989095377
+        }
+      ],
+      "system_cpu_percent": 4.4
+    },
+    {
+      "at": "2026-12-10T16:07:25.023905+00:00",
+      "seconds": 5.003486800007522,
+      "average": {
+        "pkg_w": 5.288854764472438,
+        "cores_w": 1.0222693101931128,
+        "dram_w": 0.0,
+        "gpu_w": 0.0016214691721934237
+      },
+      "samples": [
+        {
+          "pkg_w": 5.119779983613176,
+          "cores_w": 0.6313427645522778
+        },
+        {
+          "pkg_w": 4.80773841186761,
+          "cores_w": 0.5459584501525018
+        },
+        {
+          "pkg_w": 4.458577026484585,
+          "cores_w": 0.45082143467725533
+        },
+        {
+          "pkg_w": 7.727532040185991,
+          "cores_w": 3.0229979517316954
+        },
+        {
+          "pkg_w": 4.336269640840839,
+          "cores_w": 0.46081097097747664
+        }
+      ],
+      "system_cpu_percent": 2.8
+    },
+    {
+      "at": "2026-12-10T16:09:54.337037+00:00",
+      "seconds": 5.004090400005225,
+      "average": {
+        "pkg_w": 5.175483440170736,
+        "cores_w": 1.003397740693081,
+        "dram_w": 0.0,
+        "gpu_w": 0.0018285043772164197
+      },
+      "samples": [
+        {
+          "pkg_w": 7.269142403233586,
+          "cores_w": 2.7068971974521134
+        },
+        {
+          "pkg_w": 5.110919106145493,
+          "cores_w": 0.835269303073843
+        },
+        {
+          "pkg_w": 4.6528635731963135,
+          "cores_w": 0.49224940568537323
+        },
+        {
+          "pkg_w": 4.530884554475739,
+          "cores_w": 0.5212424965991367
+        },
+        {
+          "pkg_w": 4.32168993612848,
+          "cores_w": 0.4629619731929703
+        }
+      ],
+      "system_cpu_percent": 2.1
+    },
+    {
+      "at": "2026-12-10T16:12:35.477194+00:00",
+      "seconds": 20.012187300017104,
+      "average": {
+        "pkg_w": 6.533007763597495,
+        "cores_w": 1.9500583527502653,
+        "dram_w": 0.0,
+        "gpu_w": 0.001703911615882396
+      },
+      "samples": [
+        {
+          "pkg_w": 8.457789035667094,
+          "cores_w": 3.5818555477858114
+        },
+        {
+          "pkg_w": 8.695031303999096,
+          "cores_w": 4.004405451179388
+        },
+        {
+          "pkg_w": 4.5778305044163705,
+          "cores_w": 0.5119605077799688
+        },
+        {
+          "pkg_w": 5.111354735543583,
+          "cores_w": 0.6453906267725826
+        },
+        {
+          "pkg_w": 4.1827811078781085,
+          "cores_w": 0.47266749849120165
+        },
+        {
+          "pkg_w": 7.722450470719208,
+          "cores_w": 2.8018010664273163
+        },
+        {
+          "pkg_w": 4.684995980170939,
+          "cores_w": 0.5041609524673593
+        },
+        {
+          "pkg_w": 4.642062020176245,
+          "cores_w": 0.6622980038730847
+        },
+        {
+          "pkg_w": 11.394044026283385,
+          "cores_w": 6.123593609336723
+        },
+        {
+          "pkg_w": 6.771009927078492,
+          "cores_w": 1.7907447965535388
+        },
+        {
+          "pkg_w": 9.370309546856374,
+          "cores_w": 3.9889950288451153
+        },
+        {
+          "pkg_w": 8.957660682624976,
+          "cores_w": 3.6057925199746497
+        },
+        {
+          "pkg_w": 7.083381987241878,
+          "cores_w": 2.0184132048992987
+        },
+        {
+          "pkg_w": 4.983280070110016,
+          "cores_w": 0.7179782424669751
+        },
+        {
+          "pkg_w": 5.634094833416023,
+          "cores_w": 0.9727139576222288
+        },
+        {
+          "pkg_w": 7.025230038730263,
+          "cores_w": 2.275414677590299
+        },
+        {
+          "pkg_w": 4.953830750912832,
+          "cores_w": 0.7043629992717094
+        },
+        {
+          "pkg_w": 6.684682801073985,
+          "cores_w": 2.0889824274500284
+        },
+        {
+          "pkg_w": 4.623210118574289,
+          "cores_w": 0.6191233013356963
+        },
+        {
+          "pkg_w": 5.115300021455682,
+          "cores_w": 0.8914413165266426
+        }
+      ],
+      "system_cpu_percent": 4.2
+    }
+  ],
+  "dataset": {
+    "scale": "medium",
+    "seed": 20261104,
+    "rows": {
+      "customers": 200000,
+      "orders": 2000000,
+      "documents": 50000,
+      "events": 2000000,
+      "kv": 2000000
+    },
+    "bytes": {
+      "customers": {
+        "csv": 8354967,
+        "csv-zstd": 2070973,
+        "json": 18354919,
+        "json-zstd": 2519952,
+        "parquet": 2199301,
+        "parquet-snappy": 2083491,
+        "parquet-zstd": 1763702
+      },
+      "orders": {
+        "csv": 91060556,
+        "csv-zstd": 29171261,
+        "json": 203060502,
+        "json-zstd": 34269722,
+        "parquet": 53769687,
+        "parquet-snappy": 36754269,
+        "parquet-zstd": 23168460
+      },
+      "documents": {
+        "parquet-snappy": 5272349
+      },
+      "events": {
+        "parquet-snappy": 14351927
+      },
+      "kv": {
+        "parquet-snappy": 30003053
+      }
+    }
+  },
+  "finished_at": "2026-12-10T16:12:35.477194+00:00",
+  "state": "completed"
+}
