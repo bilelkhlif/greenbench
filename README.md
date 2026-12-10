@@ -19,6 +19,8 @@ Tutored project, SUP'COM INDP3 SIA, 2026–2027 · Bajar Omar & Khlif Bilel · s
 | 7–9 | Benchmark campaign | [Week-7 campaign report](docs/03-week-7-campaign-report.md) · [raw results](results/) | 🟡 pilot campaign done |
 | 10–12 | Packaging & defense | Tool & docs, recommendations report, final report | upcoming |
 
+**Results presentation:** [13 slides with speaker notes](docs/presentation/GreenBench_Results_Presentation.pptx), covering the pilot campaign and the CNN extension.
+
 ## First evidence (week-7 pilot campaign)
 
 29 configurations × 10 repetitions after 2 warm-ups, 348 isolated runs, all 290 measured results validated against the reference, on an AMD Ryzen 7 6800HS laptop under Windows 11. Energy is the CPU-package energy above idle, measured by the RAPL counters.
